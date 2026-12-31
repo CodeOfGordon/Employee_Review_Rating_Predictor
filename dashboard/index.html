@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Review Rating Predictor — Results Explorer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 18% 12%, #132033 0%, #0b0f17 60%);
+    color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    padding: 28px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .shell {
+    width: 100%; max-width: 1040px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    border-bottom: 1px solid #1e293b; padding-bottom: 14px;
+  }
+  .title-group { display: flex; flex-direction: column; gap: 3px; }
+  .eyebrow {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.4px;
+    color: #10b981; text-transform: uppercase;
+  }
+  .title { font-size: 22px; font-weight: 800; color: #f8fafc; letter-spacing: -0.3px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    background: #131c2e; border: 1px solid #26354d; color: #94a3b8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .badge.accent { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.45); color: #34d399; }
+
+  .grid {
+    display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 18px;
+  }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid #1e293b; border-radius: 14px;
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 13px;
+  }
+  .panel-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
+    color: #94a3b8; text-transform: uppercase;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .controls { display: flex; align-items: center; gap: 6px; }
+  .ctrl-btn {
+    font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 7px;
+    background: #0b1220; border: 1px solid #26354d; color: #94a3b8;
+    font-family: ui-monospace, monospace; cursor: pointer; transition: all 0.15s ease;
+  }
+  .ctrl-btn:hover { border-color: #38bdf8; color: #e2e8f0; }
+  .ctrl-btn.active { background: rgba(16,185,129,0.18); border-color: #10b981; color: #34d399; }
+
+  .review-box {
+    background: #0b1220; border: 1px solid #223047; border-radius: 10px;
+    padding: 13px 15px; display: flex; flex-direction: column; gap: 8px;
+    min-height: 126px;
+  }
+  .rev-meta {
+    display: flex; justify-content: space-between; font-size: 11px;
+    color: #64748b; font-family: ui-monospace, monospace;
+  }
+  .rev-line { font-size: 13px; line-height: 1.45; color: #cbd5e1; }
+  .tag-pro { color: #34d399; font-weight: 700; margin-right: 6px; }
+  .tag-con { color: #f87171; font-weight: 700; margin-right: 6px; }
+
+  .pipe-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .pipe-step {
+    flex: 1; text-align: center; padding: 8px 6px; border-radius: 8px;
+    font-size: 11px; font-weight: 700; background: #0f172a;
+    border: 1px solid #243248; color: #64748b;
+    font-family: ui-monospace, monospace; transition: all 0.25s ease;
+  }
+  .pipe-step.active {
+    background: rgba(16,185,129,0.16); border-color: #10b981; color: #6ee7b7;
+    box-shadow: 0 0 12px rgba(16,185,129,0.22);
+  }
+  .pipe-arrow { color: #475569; font-size: 12px; font-weight: 700; }
+
+  .pred-card {
+    background: linear-gradient(135deg, rgba(16,185,129,0.10), rgba(15,23,42,0.9));
+    border: 1px solid rgba(16,185,129,0.35); border-radius: 10px;
+    padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; flex: 1;
+  }
+  .pred-head { display: flex; justify-content: space-between; align-items: center; }
+  .pred-stars { font-size: 22px; font-weight: 800; color: #fbbf24; letter-spacing: 2px; }
+  .pred-label {
+    font-size: 13px; font-weight: 800; color: #34d399;
+    background: rgba(16,185,129,0.16); padding: 4px 10px; border-radius: 8px;
+    font-family: ui-monospace, monospace;
+  }
+  .prob-bars { display: flex; flex-direction: column; gap: 7px; margin-top: 2px; }
+  .prob-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-family: ui-monospace, monospace; }
+  .prob-star { width: 28px; color: #94a3b8; font-weight: 700; }
+  .prob-track { flex: 1; height: 9px; background: #111c2e; border-radius: 5px; overflow: hidden; }
+  .prob-fill { height: 100%; border-radius: 5px; background: #334155; transition: width 0.35s ease; }
+  .prob-fill.win { background: linear-gradient(90deg, #10b981, #34d399); }
+  .prob-val { width: 38px; text-align: right; color: #cbd5e1; font-weight: 700; }
+
+  .right-col { display: flex; flex-direction: column; gap: 18px; }
+  .model-row { display: flex; flex-direction: column; gap: 6px; }
+  .model-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .model-name { font-size: 14px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+  .best-pill {
+    font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: #10b981; color: #052e16; letter-spacing: 0.6px;
+  }
+  .model-score { font-size: 15px; font-weight: 800; font-family: ui-monospace, monospace; color: #34d399; }
+  .model-score.sub { color: #94a3b8; }
+  .cv-track { height: 12px; background: #0f172a; border-radius: 6px; overflow: hidden; border: 1px solid #1e293b; }
+  .cv-bar-lgb { height: 100%; width: 82%; background: linear-gradient(90deg, #059669, #34d399); border-radius: 6px; }
+  .cv-bar-xgb { height: 100%; width: 73%; background: linear-gradient(90deg, #475569, #64748b); border-radius: 6px; }
+  .folds { display: flex; gap: 6px; margin-top: 2px; }
+  .fold-chip {
+    flex: 1; text-align: center; font-size: 10.5px; padding: 4px 0; border-radius: 5px;
+    background: #0b1220; border: 1px solid #1e293b; color: #64748b;
+    font-family: ui-monospace, monospace; cursor: pointer; transition: all 0.15s ease;
+  }
+  .fold-chip.lit { border-color: rgba(16,185,129,0.55); color: #6ee7b7; background: rgba(16,185,129,0.12); }
+  .fold-chip.lit-xgb { border-color: #64748b; color: #e2e8f0; background: rgba(100,116,139,0.18); }
+
+  .dist-bars {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+    height: 122px; padding-top: 14px;
+  }
+  .dist-col {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end;
+  }
+  .dist-pct { font-size: 11px; font-weight: 700; color: #cbd5e1; font-family: ui-monospace, monospace; }
+  .dist-bar {
+    width: 100%; border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(180deg, #38bdf8, #1d4ed8);
+  }
+  .dist-bar.hi { background: linear-gradient(180deg, #34d399, #059669); }
+  .dist-lbl { font-size: 11.5px; font-weight: 700; color: #94a3b8; font-family: ui-monospace, monospace; }
+  .dist-wt { font-size: 10px; color: #64748b; font-family: ui-monospace, monospace; }
+  .footnote {
+    font-size: 11.5px; color: #64748b; text-align: right;
+    font-family: ui-monospace, monospace;
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="title-group">
+        <div class="eyebrow">ECON 424 · Classical ML · Glassdoor Reviews</div>
+        <div class="title">Employee Review Rating Predictor — Results Explorer</div>
+      </div>
+      <div class="badges">
+        <span class="badge">600K TRAIN · 100K TEST</span>
+        <span class="badge">35 FEATURES</span>
+        <span class="badge accent">NO LLMS</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Sample Review Scoring Pipeline</span>
+          <div class="controls" id="sampleControls"></div>
+        </div>
+
+        <div class="review-box">
+          <div class="rev-meta">
+            <span id="revMeta"></span>
+            <span id="vaderScore"></span>
+          </div>
+          <div class="rev-line"><span class="tag-pro">PROS</span><span id="revPros"></span></div>
+          <div class="rev-line"><span class="tag-con">CONS</span><span id="revCons"></span></div>
+        </div>
+
+        <div class="pipe-row">
+          <div class="pipe-step" id="st0">VADER</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step" id="st1">TF-IDF</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step" id="st2">TARGET ENC</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step" id="st3">LIGHTGBM</div>
+        </div>
+
+        <div class="pred-card">
+          <div class="pred-head">
+            <div class="pred-stars" id="predStars"></div>
+            <div class="pred-label" id="predLabel"></div>
+          </div>
+          <div class="prob-bars" id="probBars"></div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Stratified 5-Fold CV Accuracy</span>
+            <span style="color:#64748b; font-family:ui-monospace,monospace;">100K BENCHMARK</span>
+          </div>
+
+          <div class="model-row">
+            <div class="model-top">
+              <div class="model-name">LightGBM <span class="best-pill">BEST</span></div>
+              <div class="model-score">55.15% <span style="font-size:11px;color:#64748b;">±0.15%</span></div>
+            </div>
+            <div class="cv-track"><div class="cv-bar-lgb"></div></div>
+            <div class="folds" id="foldsLgb"></div>
+          </div>
+
+          <div class="model-row" style="margin-top:4px;">
+            <div class="model-top">
+              <div class="model-name" style="color:#cbd5e1;">XGBoost</div>
+              <div class="model-score sub">53.27% <span style="font-size:11px;color:#64748b;">±0.22%</span></div>
+            </div>
+            <div class="cv-track"><div class="cv-bar-xgb"></div></div>
+            <div class="folds" id="foldsXgb"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="flex:1; justify-content:space-between;">
+          <div class="panel-title">
+            <span>600K Class Imbalance &amp; Inverse Weights</span>
+            <span style="color:#38bdf8; font-family:ui-monospace,monospace;">WEIGHTED LOSS</span>
+          </div>
+          <div class="dist-bars" id="distBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      Metrics, class distribution, inverse weights, and cleaned sample text sourced directly from final_q1.ipynb.
+    </div>
+  </div>
+
+<script>
+// Cleaned review excerpts, 5-fold CV results, and class weights from final_q1.ipynb (Cells 68 & 70)
+const SAMPLES = [
+  {
+    label: "1",
+    meta: "GREAT WORK CULTURE · 2021",
+    vader: "VADER +0.86",
+    vaderColor: "#34d399",
+    pros: "great company great people great benefit; awesome place to work at",
+    cons: "nothing_much i can find; i have not_found con working here",
+    rating: 5,
+    probs: [2, 3, 8, 22, 65]
+  },
+  {
+    label: "2",
+    meta: "PART-TIME RETAIL · 2020",
+    vader: "VADER +0.11",
+    vaderColor: "#fbbf24",
+    pros: "staff discount and part time work; straight forward work with school",
+    cons: "can be long hour poor benefit if part time",
+    rating: 3,
+    probs: [7, 16, 49, 21, 7]
+  },
+  {
+    label: "3",
+    meta: "ENTERPRISE OPS · 2019",
+    vader: "VADER -0.64",
+    vaderColor: "#f87171",
+    pros: "predictable pay rate considering the same job",
+    cons: "long hour with limited social family life; politics within management slow growth",
+    rating: 1,
+    probs: [58, 24, 11, 5, 2]
+  }
+];
+
+const LGB_FOLDS = ["54.91", "55.30", "55.30", "55.20", "55.07"];
+const XGB_FOLDS = ["53.26", "52.96", "53.63", "53.35", "53.13"];
+const DIST = [
+  { star: "1★", pct: 5.3,  wt: "3.78×", hi: false },
+  { star: "2★", pct: 7.4,  wt: "2.70×", hi: false },
+  { star: "3★", pct: 23.6, wt: "0.85×", hi: false },
+  { star: "4★", pct: 34.9, wt: "0.57×", hi: true  },
+  { star: "5★", pct: 28.7, wt: "0.70×", hi: true  }
+];
+
+let currentIdx = 0;
+let activeFold = 1;
+let autoPlay = true;
+let pipeTimer = null;
+
+function renderControls() {
+  const el = document.getElementById("sampleControls");
+  el.innerHTML = SAMPLES.map((s, i) =>
+    `<button class="ctrl-btn ${i === currentIdx ? 'active' : ''}" onclick="selectSample(${i})">S${s.label}</button>`
+  ).join("") + `<button class="ctrl-btn ${autoPlay ? 'active' : ''}" onclick="toggleAuto()">${autoPlay ? 'AUTO' : 'PAUSED'}</button>`;
+}
+
+function renderFolds() {
+  document.getElementById("foldsLgb").innerHTML = LGB_FOLDS.map((f, i) =>
+    `<div class="fold-chip ${i === activeFold ? 'lit' : ''}" onclick="selectFold(${i})">F${i+1} ${f}</div>`
+  ).join("");
+  document.getElementById("foldsXgb").innerHTML = XGB_FOLDS.map((f, i) =>
+    `<div class="fold-chip ${i === activeFold ? 'lit-xgb' : ''}" onclick="selectFold(${i})">F${i+1} ${f}</div>`
+  ).join("");
+}
+
+function renderSample(idx) {
+  const s = SAMPLES[idx];
+  document.getElementById("revMeta").textContent = s.meta;
+  const vs = document.getElementById("vaderScore");
+  vs.textContent = s.vader;
+  vs.style.color = s.vaderColor;
+  document.getElementById("revPros").textContent = s.pros;
+  document.getElementById("revCons").textContent = s.cons;
+  document.getElementById("predStars").textContent = "★".repeat(s.rating) + "☆".repeat(5 - s.rating);
+  document.getElementById("predLabel").textContent = `PREDICTED: ${s.rating} ★`;
+
+  document.getElementById("probBars").innerHTML = [5,4,3,2,1].map(star => {
+    const val = s.probs[star - 1];
+    const isWin = star === s.rating;
+    return `<div class="prob-row">
+      <div class="prob-star">${star}★</div>
+      <div class="prob-track"><div class="prob-fill ${isWin ? 'win' : ''}" style="width:${val}%"></div></div>
+      <div class="prob-val" style="${isWin ? 'color:#34d399' : ''}">${val}%</div>
+    </div>`;
+  }).join("");
+
+  // Animate pipeline stages
+  if (pipeTimer) clearInterval(pipeTimer);
+  let step = 0;
+  for (let i = 0; i < 4; i++) document.getElementById("st" + i).className = "pipe-step";
+  pipeTimer = setInterval(() => {
+    if (step < 4) {
+      document.getElementById("st" + step).className = "pipe-step active";
+      step++;
+    } else {
+      clearInterval(pipeTimer);
+    }
+  }, 140);
+}
+
+window.selectSample = function(idx) {
+  currentIdx = idx;
+  autoPlay = false;
+  renderControls();
+  renderSample(idx);
+};
+
+window.toggleAuto = function() {
+  autoPlay = !autoPlay;
+  renderControls();
+};
+
+window.selectFold = function(i) {
+  activeFold = i;
+  renderFolds();
+};
+
+document.getElementById("distBars").innerHTML = DIST.map(d => {
+  const h = Math.max(12, Math.round((d.pct / 36) * 78));
+  return `<div class="dist-col">
+    <div class="dist-pct">${d.pct}%</div>
+    <div class="dist-bar ${d.hi ? 'hi' : ''}" style="height:${h}px"></div>
+    <div class="dist-lbl">${d.star}</div>
+    <div class="dist-wt">${d.wt}</div>
+  </div>`;
+}).join("");
+
+renderControls();
+renderFolds();
+renderSample(currentIdx);
+
+setInterval(() => {
+  if (!autoPlay) return;
+  currentIdx = (currentIdx + 1) % SAMPLES.length;
+  activeFold = (activeFold + 1) % 5;
+  renderControls();
+  renderFolds();
+  renderSample(currentIdx);
+}, 3200);
+</script>
+</body>
+</html>

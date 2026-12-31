@@ -1,7 +1,7 @@
 # ML-course-final-project
 
 ![Employee Review Rating Predictor Preview](assets/glassdoor_sentiment.gif)
-*Visual summary of the final_q1.ipynb scoring pipeline and 5-fold CV results.*
+*Interactive results explorer in [`dashboard/index.html`](dashboard/index.html) visualizing `final_q1.ipynb` 5-fold CV results and sample scoring.*
 
 ## Problem
 The data are Glassdoor reviews. Training data sets (small: 100,00 observations, large: 500,000 observations; small is not a subset of large; you can use both training sets) are posted on Learn. The test data set has 100,000 observations. Test data set without the response variable is also already posted on Learn.
