@@ -1,5 +1,6 @@
 # ML-course-final-project
-![glassdoor](https://github.com/user-attachments/assets/211f66a7-88a5-4cd6-8da8-0c180961536c)
+
+![Employee Review Rating Predictor Preview](assets/glassdoor_sentiment.gif)
 
 ## Problem
 The data are Glassdoor reviews. Training data sets (small: 100,00 observations, large: 500,000 observations; small is not a subset of large; you can use both training sets) are posted on Learn. The test data set has 100,000 observations. Test data set without the response variable is also already posted on Learn.
